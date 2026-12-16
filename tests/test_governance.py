@@ -259,3 +259,22 @@ def test_mirror_endpoint_is_json_safe_with_a_single_outcome_class(seeded):
     client.post(f"/api/intents/{iid}/approve", headers=h(t))  # one resolved prediction, all positives -> AUROC undefined
     r = client.get("/api/mirror")
     assert r.status_code == 200 and r.json()["metrics"]["auroc"] is None
+
+
+def test_new_tables_and_routes_are_tenant_isolated(seeded):
+    client, db, _ = seeded
+    t = login(client, *ANALYST)
+    iid = client.post(f"/api/cases/{AP}/propose", headers=h(t)).json()["intent_id"]
+    client.cookies.clear()
+    r = client.post("/api/auth/register", json={"email": "boss@other.io", "name": "Boss", "password": "a-long-password", "org_name": "Other Co"})
+    assert r.status_code == 200, r.text
+    hd = h(login(client, "boss@other.io", "a-long-password"))
+    assert client.get("/api/intents").json() == []
+    assert client.get(f"/api/intents/{iid}").status_code == 404
+    assert client.post(f"/api/intents/{iid}/approve", headers=hd).status_code in (403, 404)
+    assert client.get(f"/api/cases/{AP}").status_code == 404
+    assert client.get(f"/api/cases/{AP}/analysis").status_code == 404
+    assert client.post(f"/api/cases/{AP}/propose", headers=hd).status_code == 404
+    assert client.get(f"/api/intents/{iid}/receipt").status_code == 404
+    assert client.get("/api/foundry/tools").json() == [] and client.get("/api/models").json() == []
+    assert client.get("/api/evolution").json()["variants"] == []

@@ -64,6 +64,24 @@ Roles: `admin`, `lead`, `analyst`, `viewer`, `presenter`, `external_agent` (M3 p
 | E2 | Durable background jobs with leases and retries | ✅ (queue; workers in later milestones) |
 | E3 | One command set on Linux/Codespaces (`make`) and Windows (`dev.ps1`) | ✅ |
 
-## F. Later milestones (not started)
+## F. Investigation, governance and learning (M4–M8)
+
+| # | Use case | Status |
+| --- | --- | --- |
+| F1 | Cited brief, "What I do not know", swarm lanes, Dispute Twin EV for a case | ✅ UI + API |
+| F2 | Time Machine on a case (valid/known sliders change the recommendation) | ✅ |
+| F3 | Counterfactual Lab: add hypothetical tier-2 evidence, see eligibility flip and EV change (Borealis: request evidence → $750 partial credit) | ✅ |
+| F4 | Four-tier jury, risk-class approvals, separate-process actor, fixture refund | ✅ (fixture mode; live PayPal untested) |
+| F5 | Receipt v2 verified offline, tamper detection | ✅ |
+| F6 | Mirror: calibration metrics and earned autonomy, freeze switch, reversals | ✅ (demo outcomes labelled) |
+| F7 | Tool Foundry: mine, run, stale on schema drift, rebuild | ✅ |
+| F8 | Sleep cycle with gates, promote and rollback, kill switches | ✅ |
+| F9 | Telegram, Slack and web-simulator commands with the same RBAC | ✅ code and tests with fake transports; not tried against live services |
+| F10 | Notion policy sync and manifest-gated case notes | ✅ fixture; live path untested |
+| F11 | Model registry (candidate needs 50 shadow cases) | ✅ |
+
+## G. Not done
+
+Playwright E2E · live PayPal/Telegram/Slack/Notion calls · an actually trained model · pgvector/Postgres (out of scope by D-001).
 
 Investigation with System One and the Support/Challenge swarm (M4) · Telegram, Slack, Notion channels (M5) · calibration and earned autonomy (M7) · Tool Foundry and sleep cycle (M8) · Colab fine-tuning pipeline (M9) · full red-team and E2E matrix (M10).

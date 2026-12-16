@@ -1,0 +1,6 @@
+role: mini
+base_model: Qwen/Qwen2.5-0.5B-Instruct
+task: tool_calls                         # emits memory_sql calls; every call is still validated by the AST allow-list at runtime
+lora: {r: 8, alpha: 16, dropout: 0.05, target_modules: [q_proj, v_proj]}
+train: {epochs: 3, batch_size: 8, lr: 2.0e-4, max_len: 768, seed: 11}
+data: {train: training/data/trajectories/train.jsonl, val: training/data/trajectories/val.jsonl}

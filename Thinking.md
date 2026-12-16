@@ -40,3 +40,12 @@ That is why M0–M3 contains no LLM at all. Everything in it is deterministic an
 ## GitHub
 
 The `gh` CLI on this machine is signed in as a different account from the one the owner wants. I cannot and should not type a password for them. I started `gh auth login --web` so they can approve in their browser. The terminal tab closed before a second account appeared in `gh auth status`, so **no push has happened**; see docs/BUILD_STEPS.md for the exact state. I won't push to the old account without being told to.
+
+## Round 2 (M4–M10)
+
+* **Making the demo real without a model.** A fixture brain whose rules are simple enough to audit means every number on screen (the $560, the EV table, the jury) comes from code a reviewer can read. The llama.cpp backend is the upgrade path, not the demo path.
+* **Two Clocks drives the story.** The same case yields `request_evidence` (Day 5), still `request_evidence` (known Day 8: policy v2 known, evidence not yet), and `partial_credit $560` (Day 10). A test pins each.
+* **Where I deliberately did not trust myself.** T3 re-executes everything instead of trusting the brief; a test corrupts a snapshot and expects T3 to veto. The actor re-checks the verdict hashes; a test edits a stored verdict and expects a refusal.
+* **A bug the browser found, not the tests.** `/api/mirror` returned HTTP 500 after one approval because AUROC was NaN with a single class. The unit tests used mixed outcomes. Fixed, regression test added, noted in D-039.
+* **Two of my own test edits were wrong** (a splice that duplicated 130 lines of a test file; a calibration fixture that was not calibrated). Ruff's redefinition warning caught the first. I mention it because the green count is only meaningful if the tests assert what they claim.
+* **What I cannot claim.** No live PayPal, Telegram, Slack or Notion call has been made; no model was trained; llama.cpp was only exercised through a mock; the UI was checked by hand, not by Playwright.

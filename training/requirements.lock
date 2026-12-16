@@ -1,0 +1,11 @@
+# Training-only dependencies. NOT installed by `make setup` and not needed to run the app.
+# These are lower bounds, not a frozen resolution: run `pip freeze > requirements.frozen` after your first successful
+# training run on your own GPU and commit that if you need exact reproducibility. (I could not train here, so I cannot honestly pin versions I never ran.)
+torch>=2.3
+transformers>=4.44
+peft>=0.12
+trl>=0.11
+datasets>=2.20
+accelerate>=0.33
+PyYAML>=6
+httpx>=0.27

@@ -29,5 +29,10 @@ switch ($Target) {
     & $omni db backup ./data/backup.sqlite3
     & $omni db restore ./data/backup.sqlite3 --verify --target ./data/restore-check.sqlite3
   }
-  default { Write-Host "Targets: setup seed api ui demo test lint db-integrity backup-test" }
+  "actor" { & $omni worker actor }
+  "sleep" { & $omni sleep }
+  "replay" { & $omni replay }
+  "redteam" { & $omni redteam }
+  "e2e" { & $venvPy -m pytest -q tests/test_governance.py -k "full_flow or tampering" }
+  default { Write-Host "Targets: setup seed api ui demo test lint db-integrity backup-test actor sleep replay redteam e2e" }
 }

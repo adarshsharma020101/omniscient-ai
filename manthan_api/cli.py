@@ -136,6 +136,13 @@ def cmd_replay(_a, s: Settings) -> int:
     return 0 if rep["accuracy"] == 1.0 and rt["pass"] else 1
 
 
+def cmd_redteam(_a, _s: Settings) -> int:
+    from .evolve import sleep
+    r = sleep.redteam()
+    print(json.dumps(r, indent=2))
+    return 0 if r["pass"] else 1
+
+
 def cmd_receipt(a, _s: Settings) -> int:
     from .act.receipt import verify_receipt
     res = verify_receipt(json.loads(Path(a.file).read_text(encoding="utf-8")))
@@ -166,10 +173,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("worker").add_argument("kind", choices=["actor", "telegram", "slack"])
     sub.add_parser("sleep")
     sub.add_parser("replay")
+    sub.add_parser("redteam")
     a = p.parse_args(argv)
     s = Settings.from_env()
     return {"setup": cmd_setup, "seed": cmd_seed, "serve": cmd_serve, "db": cmd_db, "receipt": cmd_receipt, "worker": cmd_worker,
-            "sleep": cmd_sleep, "replay": cmd_replay}[a.cmd](a, s)
+            "sleep": cmd_sleep, "replay": cmd_replay, "redteam": cmd_redteam}[a.cmd](a, s)
 
 
 if __name__ == "__main__":

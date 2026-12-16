@@ -39,3 +39,18 @@ Offline:
 .\.venv\Scripts\omni.exe db integrity
 .\.venv\Scripts\omni.exe db backup .\data\backup.sqlite3
 ```
+
+## 7. Case Courtroom (sign in as Maya Lin, admin)
+1. Cases → **Aperture Studios**. Recommendation: partial credit **$560.00**, Class B; arithmetic shown; every claim has a citation. "What I do not know" lists the 2 quarantined messages.
+2. Move the Time Machine sliders to Day 5 / Day 5: the recommendation becomes *request evidence*. Day 10 / Day 8: still no evidence. Day 10 / Day 10: $560 again.
+3. Click **Run jury and create intent**: T0 to T3 all approve. **Approve**, then **Run actor now (demo)**: executed in *fixture* mode with a `FIXTURE-REFUND-…` reference. Receipt Vault → the new v2 receipt verifies (20 checks).
+4. **Borealis Labs**: recommendation is *request evidence*. In the Counterfactual Lab press **Compare**: eligibility flips and the branch recommends a $750.00 partial credit (synthetic evidence; T2 would reject it as a real payout).
+5. **Mirror** → simulate 20 outcomes (labelled demo data) and watch levels move; **Evolution & Tools** → run a cycle, promote, roll back, flip `freeze_evolution`; **Simulate API schema drift** marks the compiled tool stale.
+6. **Settings** → Link Telegram, then in the chat simulator send `/link CODE`, `/cases`, `/doubt case_aperture_001`, `/approvals`.
+
+## 8. CLI checks
+```powershell
+.\.venv\Scripts\omni.exe replay      # benchmark + red-team, non-zero exit on regression
+.\.venv\Scripts\omni.exe redteam
+.\.venv\Scripts\omni.exe sleep
+```

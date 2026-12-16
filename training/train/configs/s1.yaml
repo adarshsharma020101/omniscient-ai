@@ -1,0 +1,6 @@
+role: s1
+base_model: Qwen/Qwen2.5-3B-Instruct
+task: yes_no_logprob                     # the app reads P(Yes) from logprobs (llama.cpp), so train on single-token answers
+lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, v_proj]}
+train: {epochs: 2, batch_size: 4, lr: 1.0e-4, max_len: 1024, seed: 11}
+data: {train: training/data/s1/train.jsonl, val: training/data/s1/val.jsonl}

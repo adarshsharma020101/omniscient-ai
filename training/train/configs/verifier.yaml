@@ -1,0 +1,6 @@
+role: verifier
+base_model: Qwen/Qwen2.5-1.5B-Instruct   # placeholder: pick any small instruct model that fits your GPU
+task: binary_classification              # label = a human accepted the brief
+lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, v_proj]}
+train: {epochs: 3, batch_size: 8, lr: 2.0e-4, max_len: 1024, seed: 11}
+data: {train: training/data/verifier/train.jsonl, val: training/data/verifier/val.jsonl}

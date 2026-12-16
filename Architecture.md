@@ -66,6 +66,23 @@ query (valid=Day5, known=Day5) → A (v1)         query (valid=Day5, known=Day9)
 
 Canonical JSON containing: case frame, `(valid_at, known_at)`, snapshots with full payloads, policy snapshot id, T0 verdict with inputs, approvals (empty until M6), payment reference (null), and the contiguous audit-chain slice with its anchor. `receipt_hash` = SHA-256 of the canonical body. `omni receipt verify` recomputes: body hash, each snapshot hash, T0 verdict from the snapshot payloads, and the audit chain links — with no database.
 
+## Cognition and governance (M4–M8)
+
+```
+case + (valid_at, known_at) ──► analysis.analyze ──► claims(+citations) · doubts · twin EV · route (loop | swarm)
+                                         │                               ▲ System One (fixture | llama.cpp logprobs)
+                                         ▼
+                      judge.jury: T0 rules · T1 calibrated p · T2 rubric · T3 re-execution  ──► FINAL
+                                         ▼
+                         act.intents.propose ─► approvals (A/B: 1, C: lead + admin) ─► job_queue
+                                                                                         ▼
+                      workers.actor (separate process, only holder of PayPal creds) ─► receipt v2 ─► Mirror outcome
+                                                                                         ▼
+          Mirror (Brier/ECE/AUROC → autonomy level) · Foundry (tools) · Sleep cycle (R1–R4, gated) · kill switches
+```
+
+Channels (`channels/commands.py`, Telegram, Slack) call the same service layer as the web API; RBAC is identical. Connector manifests (`connectors/manifests/*.yaml`) declare reads/writes; undeclared writes are refused. New tables are in `db/migrations/002_cognition_governance.sql`.
+
 ## Runtime profiles
 
-M0–M3 uses no model, so `OMNI_PROFILE` only toggles the demo-credentials endpoint. `codespaces`/`lite`/`colab-eval` LLM backends arrive in M4.
+`OMNI_PROFILE=demo` enables demo credentials, the chat simulator, demo outcomes and the in-process actor button. System One uses the fixture backend unless a llama.cpp server is configured (`make codespaces-llm`).
