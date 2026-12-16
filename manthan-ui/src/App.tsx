@@ -7,6 +7,9 @@ import Cases from "./pages/Cases";
 import Memory from "./pages/Memory";
 import Receipts from "./pages/Receipts";
 import Settings from "./pages/Settings";
+import CaseDetail from "./pages/CaseDetail";
+import Mirror from "./pages/Mirror";
+import Evolution from "./pages/Evolution";
 
 function Shell({ children }: { children: ReactNode }) {
   const { me, setMe } = useAuth();
@@ -22,6 +25,8 @@ function Shell({ children }: { children: ReactNode }) {
         <h1>OmniScient<span> AI</span></h1>
         <nav aria-label="Main">
           <NavLink to="/cases">Cases</NavLink>
+          <NavLink to="/mirror">Mirror</NavLink>
+          <NavLink to="/evolution">Evolution &amp; Tools</NavLink>
           <NavLink to="/memory">Memory &amp; Time</NavLink>
           <NavLink to="/receipts">Receipt Vault</NavLink>
           <NavLink to="/settings">Settings</NavLink>
@@ -52,6 +57,9 @@ export default function App() {
       <Routes>
         <Route path="/login" element={me ? <Navigate to="/cases" replace /> : <Login />} />
         <Route path="/cases" element={guard(<Cases />)} />
+        <Route path="/cases/:id" element={guard(<CaseDetail />)} />
+        <Route path="/mirror" element={guard(<Mirror />)} />
+        <Route path="/evolution" element={guard(<Evolution />)} />
         <Route path="/memory" element={guard(<Memory />)} />
         <Route path="/receipts" element={guard(<Receipts />)} />
         <Route path="/settings" element={guard(<Settings />)} />

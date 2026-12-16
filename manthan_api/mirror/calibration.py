@@ -23,11 +23,11 @@ def ece(ps: list[float], ys: list[int], bins: int = 10) -> float:
     return float(total)
 
 
-def auroc(ps: list[float], ys: list[int]) -> float:
+def auroc(ps: list[float], ys: list[int]) -> float | None:
     pos = [p for p, y in zip(ps, ys, strict=True) if y == 1]
     neg = [p for p, y in zip(ps, ys, strict=True) if y == 0]
     if not pos or not neg:
-        return float("nan")
+        return None  # undefined with a single class
     wins = sum((a > b) + 0.5 * (a == b) for a in pos for b in neg)
     return wins / (len(pos) * len(neg))
 

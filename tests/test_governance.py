@@ -250,3 +250,12 @@ def test_agent_cannot_set_its_own_autonomy(seeded):
 
 
 _ = sqlite3
+
+
+def test_mirror_endpoint_is_json_safe_with_a_single_outcome_class(seeded):
+    client, _, _ = seeded
+    t = login(client, *ANALYST)
+    iid = client.post(f"/api/cases/{AP}/propose", headers=h(t)).json()["intent_id"]
+    client.post(f"/api/intents/{iid}/approve", headers=h(t))  # one resolved prediction, all positives -> AUROC undefined
+    r = client.get("/api/mirror")
+    assert r.status_code == 200 and r.json()["metrics"]["auroc"] is None
