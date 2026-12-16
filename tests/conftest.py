@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from manthan_api.api.app import create_app
 from manthan_api.config import Settings
 from manthan_api.db.core import Database
+from manthan_api.demo.seed_extras import seed_extras
 from manthan_api.demo.seed_users import seed_users
 from manthan_api.demo.seed_world import seed_world
 
@@ -30,6 +31,7 @@ def seeded(settings):
     d.migrate()
     seed_users(d)
     seed_world(d)
+    seed_extras(d)
     d.close()
     app = create_app(settings)
     with TestClient(app) as client:

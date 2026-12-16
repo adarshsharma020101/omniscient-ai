@@ -1,0 +1,12 @@
+connection_id: conn_slack
+kind: slack
+version: 1
+description: Slack (Socket Mode). Reads thread history as tier-2 text; replies only to the linked user who asked.
+reads: [text]
+fields:
+  text: [channel, user, ts]
+writes:
+  - op: reply_to_requester
+    endpoint: chat.postMessage
+    risk_class: A
+    executor: channels

@@ -17,12 +17,14 @@ from ..util import iso, new_id, sha256_hex, utcnow
 
 ROLES = ("admin", "lead", "analyst", "viewer", "presenter", "external_agent")
 
+_READ = {"cases.read", "memory.read", "receipts.read", "channels.link"}
 PERMS: dict[str, frozenset[str]] = {
-    "admin": frozenset({"cases.read", "memory.read", "receipts.read", "users.manage", "db.admin", "demo.control"}),
-    "lead": frozenset({"cases.read", "memory.read", "receipts.read"}),
-    "analyst": frozenset({"cases.read", "memory.read", "receipts.read"}),
-    "viewer": frozenset({"cases.read", "memory.read", "receipts.read"}),
-    "presenter": frozenset({"cases.read", "memory.read", "receipts.read", "demo.control"}),
+    "admin": frozenset(_READ | {"users.manage", "db.admin", "demo.control", "intents.propose", "intents.decide", "evolution.run",
+                                "evolution.promote", "killswitch.set", "models.manage", "foundry.manage", "mirror.demo", "actor.run"}),
+    "lead": frozenset(_READ | {"intents.propose", "intents.decide", "evolution.run", "evolution.promote", "foundry.manage"}),
+    "analyst": frozenset(_READ | {"intents.propose", "intents.decide"}),
+    "viewer": frozenset(_READ),
+    "presenter": frozenset(_READ | {"demo.control", "mirror.demo"}),
     "external_agent": frozenset({"memory.read"}),
 }
 

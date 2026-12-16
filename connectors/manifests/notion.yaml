@@ -1,0 +1,12 @@
+connection_id: conn_notion
+kind: notion
+version: 1
+description: Notion internal integration. Reads policy pages; may append a post-resolution case note.
+reads: [policy]
+fields:
+  policy: [title, body, version_hash, auto_approve_cap_minor]
+writes:
+  - op: append_case_note
+    endpoint: PATCH /v1/blocks/{page_id}/children
+    risk_class: A
+    executor: actor

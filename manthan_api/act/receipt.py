@@ -76,6 +76,82 @@ def store_receipt(conn: sqlite3.Connection, blobs, receipt: dict) -> str:
     return receipt["receipt_id"]
 
 
+def build_receipt_v2(conn: sqlite3.Connection, org_id: str, intent_id: str) -> dict:
+    """Full proof-carrying receipt for an intent: all jury tiers, approvals, payment reference, audit slice."""
+    it = dict(conn.execute("SELECT * FROM intent WHERE id=? AND org_id=?", (intent_id, org_id)).fetchone())
+    a = json.loads(it["analysis_json"])
+    case = dict(conn.execute("SELECT * FROM cases WHERE id=? AND org_id=?", (it["case_id"], org_id)).fetchone())
+    shas = sorted({s for c in a["claims"] for s in c["citations"] if not s.startswith("synthetic:")} | set(a["evidence_shas"]))
+    snaps = []
+    for sha in shas:
+        r = conn.execute("SELECT * FROM world_snapshot WHERE org_id=? AND sha256=?", (org_id, sha)).fetchone()
+        if r:
+            snaps.append({"sha256": sha, "entity": r["entity"], "source_key": r["source_key"], "trust_tier": r["trust_tier"],
+                          "retrieved_at": r["retrieved_at"], "payload_json": r["payload_json"]})
+    verdicts = {}
+    for r in conn.execute("SELECT tier, payload_json FROM verdict WHERE org_id=? AND intent_id=? ORDER BY created_at", (org_id, intent_id)):
+        verdicts[r["tier"]] = json.loads(r["payload_json"])
+    approvals = [dict(r) for r in conn.execute(
+        "SELECT user_id, role, decision, created_at FROM approval WHERE org_id=? AND intent_id=? ORDER BY created_at", (org_id, intent_id))]
+    ex = conn.execute("SELECT * FROM actor_execution WHERE org_id=? AND intent_id=?", (org_id, intent_id)).fetchone()
+    first = conn.execute("SELECT payload_json FROM case_event WHERE org_id=? AND case_id=? AND kind='intent_proposed' "
+                         "AND payload_json LIKE ? ORDER BY at LIMIT 1", (org_id, it["case_id"], f'%"{intent_id}"%')).fetchone()
+    seq_from = json.loads(first["payload_json"])["audit_seq"] if first else 1
+    evs = [dict(r) for r in conn.execute(
+        "SELECT seq, id, prev_hash, hash, actor_type, actor_id, kind, payload_json, at FROM audit_event WHERE org_id=? AND seq>=? ORDER BY seq",
+        (org_id, seq_from))]
+    body = {
+        "receipt_version": 2, "receipt_id": new_id("rcp_"), "org_id": org_id, "created_at": utcnow(),
+        "case": {k: case[k] for k in ("id", "title", "case_type", "anchor_entity", "amount_minor", "currency")},
+        "valid_at": a["valid_at"], "known_at": a["known_at"], "policy_pack": a["policy_pack"],
+        "intent": {"id": intent_id, "action": it["action"], "amount_minor": it["amount_minor"], "currency": it["currency"],
+                   "risk_class": it["risk_class"], "idempotency_key": it["idempotency_key"]},
+        "claims": a["claims"], "snapshots": snaps, "verdicts": verdicts, "approvals": approvals,
+        "payment_reference": ({"mode": ex["mode"], "ref": ex["payment_ref"], "status": ex["status"], "request_id": it["idempotency_key"]}
+                              if ex else None),
+        "audit_chain": {"anchor_prev_hash": evs[0]["prev_hash"] if evs else GENESIS, "events": evs},
+    }
+    body["receipt_hash"] = sha256_hex(canonical({k: v for k, v in body.items() if k != "receipt_hash"}))
+    return body
+
+
+def _verify_v2(r: dict, add) -> None:
+    from ..judge.t0 import run_t0
+    from .rules import MONEY_ACTIONS, approvals_satisfied
+    snaps = {}
+    for s in r["snapshots"]:
+        snaps[s["sha256"]] = s
+        add(f"snapshot:{s['sha256'][:12]}", sha256_hex(s["payload_json"]) == s["sha256"], f"{s['entity']} / {s['source_key']}")
+    unresolved = [c["id"] for c in r["claims"] for x in c["citations"] if x not in snaps]
+    add("citations_resolve (C4)", not unresolved and all(c["citations"] for c in r["claims"]), f"unresolved: {unresolved}" if unresolved else "every claim cites a resolvable snapshot")
+    v = r["verdicts"]
+    add("all_tiers_present", all(t in v for t in ("T0", "T1", "T2", "T3", "FINAL")))
+    for t, x in v.items():
+        add(f"verdict_hash:{t}", sha256_hex(canonical({k: y for k, y in x.items() if k != "hash"})) == x["hash"])
+    fin = v["FINAL"]
+    add("final_binds_tiers", fin["tier_hashes"] == {t: v[t]["hash"] for t in ("T0", "T1", "T2", "T3")})
+    failing = [t for t in ("T0", "T1", "T2", "T3") if v[t]["verdict"] != "approve"]
+    add("final_consistent", (fin["verdict"] == "reject") == bool(fin["reasons"]) and set(failing) <= set(fin["reasons"]))
+    t0 = v["T0"]
+    if t0["inputs"] is not None:
+        re = run_t0(t0["inputs"])
+        add("t0_recompute", re["verdict"] == t0["verdict"] and re["checks"] == t0["checks"] and re["remaining_minor"] == t0["remaining_minor"], f"recomputed = {re['verdict']}")
+    ar_ok = True
+    for c in r["claims"]:
+        ar = c.get("arithmetic")
+        if ar:
+            exp = (ar["amount"] * ar["undelivered"] * 2 + ar["total"]) // (2 * ar["total"])
+            ar_ok &= exp == ar["result"] == r["intent"]["amount_minor"]
+    add("arithmetic_recompute (T3)", ar_ok)
+    pay = r["payment_reference"]
+    if pay:
+        money = r["intent"]["action"] in MONEY_ACTIONS
+        add("payment_requires_final_approve", fin["verdict"] == "approve")
+        add("payment_requires_human_approvals", approvals_satisfied(r["intent"]["risk_class"], r["approvals"]) or not money,
+            f"class {r['intent']['risk_class']}")
+        add("idempotency_key_matches", pay["request_id"] == r["intent"]["idempotency_key"])
+
+
 def verify_receipt(receipt: dict) -> dict:
     """Pure function of the JSON: no database, no network."""
     checks: list[dict] = []
@@ -86,6 +162,18 @@ def verify_receipt(receipt: dict) -> dict:
     try:
         body = {k: v for k, v in receipt.items() if k != "receipt_hash"}
         add("receipt_hash", sha256_hex(canonical(body)) == receipt.get("receipt_hash"), "canonical body hash")
+        if receipt.get("receipt_version") == 2:
+            _verify_v2(receipt, add)
+            prev = receipt["audit_chain"]["anchor_prev_hash"]
+            ok, detail = True, f"{len(receipt['audit_chain']['events'])} events"
+            for e in receipt["audit_chain"]["events"]:
+                h = audit.event_hash(prev, receipt["org_id"], e["actor_type"], e["actor_id"], e["kind"], json.loads(e["payload_json"]), e["at"])
+                if e["prev_hash"] != prev or h != e["hash"]:
+                    ok, detail = False, f"event seq {e['seq']} does not chain"
+                    break
+                prev = e["hash"]
+            add("audit_chain", ok, detail)
+            return {"valid": all(c["ok"] for c in checks), "checks": checks}
 
         snaps = {}
         for s in receipt["snapshots"]:

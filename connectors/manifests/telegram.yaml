@@ -1,0 +1,12 @@
+connection_id: conn_telegram
+kind: telegram
+version: 1
+description: Telegram bot (getUpdates long polling). Reads messages as tier-3 text; replies only to the linked user who asked.
+reads: [text]
+fields:
+  text: [chat, message_id]
+writes:
+  - op: reply_to_requester
+    endpoint: sendMessage
+    risk_class: A
+    executor: channels

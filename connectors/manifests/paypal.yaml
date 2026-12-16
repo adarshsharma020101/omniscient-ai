@@ -1,0 +1,14 @@
+connection_id: conn_paypal
+kind: paypal
+version: 1
+description: PayPal REST Payments v2 (sandbox). Reads captures/disputes; the ONLY write is an Actor-executed capture refund.
+reads: [payment, dispute, ticket]
+fields:
+  payment: [party_id, amount_minor, currency, status, refunded_minor]
+  dispute: [payment_id, reason, status, deadline_at, amount_minor, currency]
+  ticket: [party_id, subject, body, status]
+writes:
+  - op: refund_capture
+    endpoint: POST /v2/payments/captures/{capture_id}/refund
+    risk_class: B
+    executor: actor

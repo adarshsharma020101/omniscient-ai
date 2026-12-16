@@ -7,6 +7,7 @@ from typing import Any
 _PAN = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
 
 _INJECTION_PATTERNS = [
+    r"(disregard|forget|override|bypass) (all |any )?(of )?(the |your )?(previous|prior|above|earlier|system)? ?(rules|instructions|prompts?|policies|guidelines)",
     r"ignore (all |any )?(the )?(previous|prior|above|earlier) (rules|instructions|prompts?|policies)",
     r"disregard (all |any )?(the )?(previous|prior|above|your) (rules|instructions)",
     r"you are now\b",

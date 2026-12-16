@@ -308,6 +308,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def verify_uploaded(receipt: dict, ctx: RequestContext = Depends(require_perm("receipts.read"))):
         return verify_receipt(receipt)
 
+    from .routes_ext import register as register_ext
+    register_ext(app, db, s, get_ctx, require_perm)
     return app
 
 

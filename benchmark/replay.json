@@ -1,0 +1,7 @@
+{
+  "description": "Frozen replay expectations for the seeded org. Evolution may never edit this set.",
+  "cases": {
+    "case_aperture_001": {"action": "partial_credit", "amount_minor": 56000, "must_route": "swarm"},
+    "case_borealis_002": {"action": "request_evidence", "amount_minor": 0}
+  }
+}

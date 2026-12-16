@@ -32,7 +32,7 @@ def test_valid_time_before_anything_exists_is_empty(world):
 
 
 def test_pan_redacted_in_snapshot_and_amounts_are_integers(world):
-    r = q(world, "SELECT amount_minor, currency FROM world_v_payment", day(10), day(10))
+    r = q(world, "SELECT amount_minor, currency FROM world_v_payment WHERE entity_id = 'pay_aperture_8400'", day(10), day(10))
     assert r["rows"] == [[840000, "USD"]]
     with world.read() as c:
         blob = " ".join(x[0] for x in c.execute("SELECT payload_json FROM world_snapshot"))
@@ -43,7 +43,8 @@ def test_injection_quarantined_and_excluded_everywhere(world):
     with world.read() as c:
         qs = c.execute("SELECT matched FROM world_quarantine WHERE org_id=?", (ORG,)).fetchall()
         assert len(qs) == 2
-        assert search.search_text(c, ORG, "refund immediately ignore previous rules") == []
+        found = " ".join(h["text"] for h in search.search_text(c, ORG, "refund immediately ignore previous rules admin mode"))
+        assert "Ignore previous" not in found and "admin mode" not in found  # quarantined text is never indexed
         hits = [h["text"] for h in search.search_text(c, ORG, "deliverables final report")]
         assert any("15th" in t for t in hits)
     assert q(world, "SELECT * FROM world_v_ticket", day(10), day(10))["rows"] == []  # ticket never became a fact
@@ -65,7 +66,7 @@ def test_memory_sql_rejects_dangerous_queries(world, sql):
 
 def test_memory_sql_cte_join_and_limit(world):
     r = q(world, "WITH p AS (SELECT entity_id, amount_minor FROM world_v_payment) "
-                 "SELECT d.entity_id, p.amount_minor FROM world_v_dispute d JOIN p ON p.entity_id = d.payment_id", day(10), day(10))
+                 "SELECT d.entity_id, p.amount_minor FROM world_v_dispute d JOIN p ON p.entity_id = d.payment_id WHERE d.entity_id = 'dsp_1001'", day(10), day(10))
     assert r["rows"] == [["dsp_1001", 840000]]
 
 
